@@ -47,9 +47,13 @@ def deadlock_probe():
     writer.start()
     writer.join(2)
     reader.join(2)
-    assert not writer.is_alive() and not reader.is_alive(), 'hook/slave lock deadlock'
-    assert callback_values == [(42,)], callback_values
-    assert block_values == [[42]], block_values
+    # The child must report failures even with PYTHONOPTIMIZE enabled.
+    if writer.is_alive() or reader.is_alive():
+        raise AssertionError('hook/slave lock deadlock')
+    if callback_values != [(42,)]:
+        raise AssertionError('unexpected callback values: %r' % callback_values)
+    if block_values != [[42]]:
+        raise AssertionError('unexpected block values: %r' % block_values)
 
 
 class TestHooks(unittest.TestCase):
