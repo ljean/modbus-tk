@@ -275,6 +275,15 @@ class TestSlaveBlocks(unittest.TestCase):
                 )
             self._slave.remove_block(self._name)
             
+    def testOverlapWithFirstOfSeveralBlocks(self):
+        """Check that an overlap is detected whatever the order in which the blocks have been added"""
+        for i in self._block_types:
+            self._slave.add_block("a", i, 0, 10)
+            self._slave.add_block("b", i, 20, 10)
+            self.assertRaises(modbus_tk.modbus.OverlapModbusBlockError, self._slave.add_block, "c", i, 5, 3)
+            self._slave.remove_block("a")
+            self._slave.remove_block("b")
+
     def testAddContinuousBlock(self):
         """Add 2 continuous blocks and check that it is ok"""
         for i in self._block_types:
