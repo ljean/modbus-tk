@@ -642,7 +642,10 @@ class Slave(object):
         (data_address, and_mask, or_mask) = struct.unpack(">HHH", request_pdu[1:7])
         # look for the block corresponding to the request
         block, offset = self._get_block_and_offset(defines.HOLDING_REGISTERS, data_address, 1)
-        block[offset] = (block[offset] & and_mask) | (or_mask & ~and_mask)
+        value = ((block[offset] & and_mask) | (or_mask & ~and_mask)) & 0xffff
+        if not self.unsigned:
+            (value, ) = struct.unpack(">h", struct.pack(">H", value))
+        block[offset] = value
         # returns echo of the command
         return request_pdu[1:]
 

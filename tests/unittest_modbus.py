@@ -29,6 +29,16 @@ class TestSlaveRequestHandler(unittest.TestCase):
     def tearDown(self):
         pass
 
+    def testMaskWriteSignedRegister(self):
+        """test that a negative value can still be read after a mask write"""
+        slave = modbus_tk.modbus.Slave(1, unsigned=False)
+        slave.add_block(self._name, modbus_tk.defines.HOLDING_REGISTERS, 0, 1)
+        slave.set_values(self._name, 0, -1)
+        slave.handle_request(struct.pack(">BHHH", modbus_tk.defines.MASK_WRITE_REGISTER, 0, 0xfff0, 0))
+        self.assertEqual((-16, ), slave.get_values(self._name, 0))
+        response = slave.handle_request(struct.pack(">BHH", modbus_tk.defines.READ_HOLDING_REGISTERS, 0, 1))
+        self.assertEqual(struct.pack(">BBh", modbus_tk.defines.READ_HOLDING_REGISTERS, 2, -16), response)
+
     def testUnhandledFunction(self):
         """test that an error is sent back when using an unknown function"""
         func_code = 55
